@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 function PricingContent() {
@@ -8,6 +8,16 @@ function PricingContent() {
   const canceled = searchParams.get("canceled");
   const [loading, setLoading] = useState<"STARTER" | "PRO" | null>(null);
   const [error, setError] = useState("");
+  const [isAndroidApp, setIsAndroidApp] = useState(false);
+
+  useEffect(() => {
+    const ua = navigator.userAgent || "";
+    const isWebView = /\bwv\b/.test(ua) || /Capacitor/i.test(ua);
+    const isTwa = document.referrer.startsWith("android-app://");
+    if (isWebView || isTwa) {
+      setIsAndroidApp(true);
+    }
+  }, []);
 
   const handleUpgrade = async (plan: "STARTER" | "PRO") => {
     setError("");
@@ -57,10 +67,16 @@ function PricingContent() {
           <p className="mt-6 text-center text-sm text-red-600">{error}</p>
         )}
 
+        {isAndroidApp && (
+          <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4 text-center text-sm text-slate-700">
+            Sign in with your existing Huginn Shield account to access your active plan and analyses.
+          </div>
+        )}
+
         <div className="mt-10 grid gap-5 sm:mt-12 sm:gap-8 sm:grid-cols-2">
-          {/* Starter */}
+          {/* Basic */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="text-xl font-semibold text-slate-900">Starter</h2>
+            <h2 className="text-xl font-semibold text-slate-900">Basic</h2>
             <p className="mt-1 text-3xl font-bold text-slate-900">
               $9.99
               <span className="text-base font-normal text-slate-500">/mo</span>
@@ -85,13 +101,15 @@ function PricingContent() {
               </li>
             </ul>
 
-            <button
-              onClick={() => handleUpgrade("STARTER")}
-              disabled={loading !== null}
-              className="mt-8 w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-            >
-              {loading === "STARTER" ? "Redirecting..." : "Subscribe — Starter"}
-            </button>
+            {!isAndroidApp && (
+              <button
+                onClick={() => handleUpgrade("STARTER")}
+                disabled={loading !== null}
+                className="mt-8 w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                {loading === "STARTER" ? "Redirecting..." : "Subscribe — Basic"}
+              </button>
+            )}
           </div>
 
           {/* Pro — Shield Deep Scan leads as the primary differentiator */}
@@ -107,16 +125,16 @@ function PricingContent() {
             </p>
 
             {/* Shield callout — placed before the standard feature list so it reads first */}
-            <div className="rounded-2xl border border-blue-200 bg-blue-50 p-5 text-sm mb-6">
+            <div className="mt-4 rounded-2xl border border-blue-200 bg-blue-50 p-5 text-sm mb-6">
               <div className="flex items-center gap-2 font-semibold text-blue-700">
                 INCLUDES HUGINN SHIELD DEEP SCAN
               </div>
-              <p className="mt-3">
+              <p className="mt-3 text-slate-700">
                 Deep Scan delivers advanced jurisdiction and governing-law analysis across all 50 states.
                 When Florida is selected, it also automatically checks required disclosures under F.S. §559.9613.
               </p>
-              <p className="mt-4 text-xs text-blue-600 font-medium">
-                Free and Starter users get 2 free Deep Scans as a trial.
+              <p className="mt-4 text-xs text-blue-700 font-medium">
+                Free and Basic users get 2 free Deep Scans as a trial.
               </p>
             </div>
 
@@ -144,13 +162,15 @@ function PricingContent() {
               </li>
             </ul>
 
-            <button
-              onClick={() => handleUpgrade("PRO")}
-              disabled={loading !== null}
-              className="mt-8 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
-            >
-              {loading === "PRO" ? "Redirecting..." : "Subscribe — Pro"}
-            </button>
+            {!isAndroidApp && (
+              <button
+                onClick={() => handleUpgrade("PRO")}
+                disabled={loading !== null}
+                className="mt-8 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+              >
+                {loading === "PRO" ? "Redirecting..." : "Subscribe — Pro"}
+              </button>
+            )}
           </div>
         </div>
 
@@ -179,7 +199,7 @@ function PricingContent() {
           </ul>
           <p className="text-sm">
             <span className="font-semibold text-white">Included with Pro.</span>
-            <span className="text-slate-400 ml-2">Free and Starter users get 2 free Deep Scans as a trial.</span>
+            <span className="text-slate-400 ml-2">Free and Basic users get 2 free Deep Scans as a trial.</span>
           </p>
         </div>
 
@@ -187,8 +207,9 @@ function PricingContent() {
         <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
           <h2 className="text-lg font-semibold text-slate-900">Need more analyses?</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Purchase one-time add-on packs any time you hit your monthly limit.
-            Add-ons do not roll over to the next month.
+            {isAndroidApp
+              ? "Additional analysis packs can be managed from your web account."
+              : "Purchase one-time add-on packs any time you hit your monthly limit. Add-ons do not roll over to the next month."}
           </p>
           <div className="mt-4 flex flex-wrap gap-4">
             <div className="rounded-xl border border-slate-200 px-5 py-4">
@@ -202,13 +223,16 @@ function PricingContent() {
               <p className="mt-1 text-xs text-slate-500">One-time purchase · Best value</p>
             </div>
           </div>
-          <p className="mt-3 text-xs text-slate-400">
-            Available from your dashboard once you have an active subscription.
-          </p>
+          {!isAndroidApp && (
+            <p className="mt-3 text-xs text-slate-400">
+              Available from your dashboard once you have an active subscription.
+            </p>
+          )}
         </div>
 
         <p className="mt-8 text-center text-xs text-slate-400">
-          This tool is not a substitute for professional legal advice. Secure checkout powered by Stripe.
+          This tool is not a substitute for professional legal advice.
+          {!isAndroidApp && " Secure checkout powered by Stripe."}
         </p>
       </div>
     </main>

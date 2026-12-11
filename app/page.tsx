@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import AppHeader from "@/app/components/AppHeader";
@@ -172,6 +172,16 @@ function DemoCard({ card }: { card: DemoCardData }) {
 export default function Page() {
   const { data: session } = useSession();
   const shieldHref = session ? "/shield" : "/signup";
+  const [isAndroidApp, setIsAndroidApp] = useState(false);
+
+  useEffect(() => {
+    const ua = navigator.userAgent || "";
+    const isWebView = /\bwv\b/.test(ua) || /Capacitor/i.test(ua);
+    const isTwa = document.referrer.startsWith("android-app://");
+    if (isWebView || isTwa) {
+      setIsAndroidApp(true);
+    }
+  }, []);
 
   return (
     <>
@@ -202,18 +212,20 @@ export default function Page() {
 
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
-                href="/signup"
+                href={shieldHref}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 px-8 py-4 text-lg font-semibold text-white transition"
               >
                 <span aria-hidden="true">🛡️</span>
                 Run Your First Contract Scan Free
               </Link>
-              <Link
-                href="/pricing"
-                className="w-full sm:w-auto inline-flex items-center justify-center rounded-2xl border border-slate-600 hover:border-slate-500 bg-slate-800 hover:bg-slate-700 px-8 py-4 text-base font-medium text-slate-200 transition"
-              >
-                See Pricing
-              </Link>
+              {!isAndroidApp && (
+                <Link
+                  href="/pricing"
+                  className="w-full sm:w-auto inline-flex items-center justify-center rounded-2xl border border-slate-600 hover:border-slate-500 bg-slate-800 hover:bg-slate-700 px-8 py-4 text-base font-medium text-slate-200 transition"
+                >
+                  See Pricing
+                </Link>
+              )}
             </div>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-slate-400">
@@ -302,7 +314,7 @@ export default function Page() {
 
             <div className="mt-10 text-center">
               <Link
-                href="/signup"
+                href={shieldHref}
                 className="inline-flex items-center gap-2 rounded-2xl bg-blue-600 hover:bg-blue-700 px-8 py-4 text-base font-semibold text-white transition"
               >
                 Run Your First Contract Scan Free
@@ -347,7 +359,7 @@ export default function Page() {
           </div>
         </section>
 
-        {/* ── What Shield catches ─────────────────────────────────────────── */}
+        {/* ── Stop Signing Contracts Blind ────────────────────────────────── */}
         <section className="bg-slate-50 py-16 px-6">
           <div className="mx-auto max-w-6xl">
             <h2 className="text-2xl font-bold text-center text-slate-900 mb-12">
@@ -387,102 +399,104 @@ export default function Page() {
         </section>
 
         {/* ── Pricing ─────────────────────────────────────────────────────── */}
-        <section id="pricing" className="bg-white py-20 px-6 text-center">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="text-2xl font-bold text-slate-900 mb-3">Simple Pricing</h2>
-            <p className="text-sm text-slate-400 mb-10">
-              Subscribe when you&rsquo;re ready.
-            </p>
+        {!isAndroidApp && (
+          <section id="pricing" className="bg-white py-20 px-6 text-center">
+            <div className="mx-auto max-w-3xl">
+              <h2 className="text-2xl font-bold text-slate-900 mb-3">Simple Pricing</h2>
+              <p className="text-sm text-slate-500 mb-10">
+                Subscribe when you&rsquo;re ready.
+              </p>
 
-            <div className="flex flex-col md:flex-row gap-6 justify-center items-stretch text-left">
-              {/* Starter */}
-              <div className="flex-1 border border-slate-200 rounded-2xl p-8 shadow-sm flex flex-col">
-                <h3 className="text-xl font-semibold text-slate-900 mb-2">Starter</h3>
-                <p className="text-3xl font-bold text-slate-900 mb-6">
-                  $9.99<span className="text-base font-normal text-slate-500">/mo</span>
-                </p>
-                <ul className="text-slate-600 space-y-2 text-sm mb-8 flex-1">
-                  <li className="flex items-center gap-2">
-                    <span className="text-emerald-500 font-bold">✓</span>
-                    15 analyses per month
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="text-emerald-500 font-bold">✓</span>
-                    Risk scoring with severity levels
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="text-emerald-500 font-bold">✓</span>
-                    Clause-level recommendations
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="text-emerald-500 font-bold">✓</span>
-                    PDF export
-                  </li>
-                </ul>
-                <Link
-                  href="/signup"
-                  className="block w-full text-center rounded-xl border border-blue-600 text-blue-600 px-6 py-3 font-semibold hover:bg-blue-50 transition"
-                >
-                  Get Started
-                </Link>
-              </div>
-
-              {/* Pro */}
-              <div className="flex-1 border-2 border-blue-500 rounded-2xl p-8 shadow-sm relative flex flex-col">
-                <div className="absolute -top-3 left-6 bg-blue-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
-                  Most Popular
-                </div>
-                <h3 className="text-xl font-semibold text-slate-900 mt-2 mb-2">Pro</h3>
-                <p className="text-3xl font-bold text-slate-900 mb-4">
-                  $29.99<span className="text-base font-normal text-slate-500">/mo</span>
-                </p>
-
-                <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm mb-5">
-                  <p className="font-semibold text-blue-700 mb-1">
-                    Includes Huginn Shield Deep Scan
+              <div className="flex flex-col md:flex-row gap-6 justify-center items-stretch text-left">
+                {/* Basic */}
+                <div className="flex-1 border border-slate-200 rounded-2xl p-8 shadow-sm flex flex-col">
+                  <h3 className="text-xl font-semibold text-slate-900 mb-2">Basic</h3>
+                  <p className="text-3xl font-bold text-slate-900 mb-6">
+                    $9.99<span className="text-base font-normal text-slate-500">/mo</span>
                   </p>
-                  <p className="text-blue-600 text-xs leading-relaxed">
-                    50-state jurisdiction analysis + F.S. §559.9613 FL checks.
-                    Starter users get 2 free Deep Scans.
-                  </p>
+                  <ul className="text-slate-600 space-y-2 text-sm mb-8 flex-1">
+                    <li className="flex items-center gap-2">
+                      <span className="text-emerald-500 font-bold">✓</span>
+                      15 analyses per month
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="text-emerald-500 font-bold">✓</span>
+                      Risk scoring with severity levels
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="text-emerald-500 font-bold">✓</span>
+                      Clause-level recommendations
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="text-emerald-500 font-bold">✓</span>
+                      PDF export
+                    </li>
+                  </ul>
+                  <Link
+                    href="/signup"
+                    className="block w-full text-center rounded-xl border border-blue-600 text-blue-600 px-6 py-3 font-semibold hover:bg-blue-50 transition"
+                  >
+                    Get Started
+                  </Link>
                 </div>
 
-                <ul className="text-slate-600 space-y-2 text-sm mb-8 flex-1">
-                  <li className="flex items-center gap-2">
-                    <span className="text-blue-500 font-bold">✓</span>
-                    70 analyses per month
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="text-blue-500 font-bold">✓</span>
-                    Risk scoring with severity levels
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="text-blue-500 font-bold">✓</span>
-                    Clause-level recommendations
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="text-blue-500 font-bold">✓</span>
-                    PDF export
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <span className="text-blue-500 font-bold">✓</span>
-                    Priority support
-                  </li>
-                </ul>
-                <Link
-                  href="/signup"
-                  className="block w-full text-center rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 font-semibold transition"
-                >
-                  Get Started
-                </Link>
+                {/* Pro */}
+                <div className="flex-1 border-2 border-blue-500 rounded-2xl p-8 shadow-sm relative flex flex-col">
+                  <div className="absolute -top-3 left-6 bg-blue-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
+                    Most Popular
+                  </div>
+                  <h3 className="text-xl font-semibold text-slate-900 mt-2 mb-2">Pro</h3>
+                  <p className="text-3xl font-bold text-slate-900 mb-4">
+                    $29.99<span className="text-base font-normal text-slate-500">/mo</span>
+                  </p>
+
+                  <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm mb-5">
+                    <p className="font-semibold text-blue-700 mb-1">
+                      Includes Huginn Shield Deep Scan
+                    </p>
+                    <p className="text-slate-700 text-xs leading-relaxed">
+                      50-state jurisdiction analysis + F.S. §559.9613 FL checks.
+                      Basic users get 2 free Deep Scans.
+                    </p>
+                  </div>
+
+                  <ul className="text-slate-600 space-y-2 text-sm mb-8 flex-1">
+                    <li className="flex items-center gap-2">
+                      <span className="text-blue-500 font-bold">✓</span>
+                      70 analyses per month
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="text-blue-500 font-bold">✓</span>
+                      Risk scoring with severity levels
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="text-blue-500 font-bold">✓</span>
+                      Clause-level recommendations
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="text-blue-500 font-bold">✓</span>
+                      PDF export
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="text-blue-500 font-bold">✓</span>
+                      Priority support
+                    </li>
+                  </ul>
+                  <Link
+                    href="/signup"
+                    className="block w-full text-center rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 font-semibold transition"
+                  >
+                    Get Started
+                  </Link>
+                </div>
               </div>
+
+              <p className="mt-8 text-xs text-slate-400">
+                This tool is not a substitute for professional legal advice. Secure checkout powered by Stripe.
+              </p>
             </div>
-
-            <p className="mt-8 text-xs text-slate-400">
-              This tool is not a substitute for professional legal advice. Secure checkout powered by Stripe.
-            </p>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
     </>
   );

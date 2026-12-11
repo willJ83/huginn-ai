@@ -1,10 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function SelectPlanPage() {
   const [loading, setLoading] = useState<"STARTER" | "PRO" | null>(null);
   const [error, setError] = useState("");
+  const [isAndroidApp, setIsAndroidApp] = useState(false);
+
+  useEffect(() => {
+    const ua = navigator.userAgent || "";
+    const isWebView = /\bwv\b/.test(ua) || /Capacitor/i.test(ua);
+    const isTwa = document.referrer.startsWith("android-app://");
+    if (isWebView || isTwa) {
+      setIsAndroidApp(true);
+    }
+  }, []);
 
   async function handleSelect(plan: "STARTER" | "PRO") {
     setError("");
@@ -42,7 +52,9 @@ export default function SelectPlanPage() {
         <div className="text-center">
           <h1 className="text-3xl font-bold text-slate-900 sm:text-4xl">Choose your plan</h1>
           <p className="mt-3 text-slate-600">
-            You&apos;ve used your free analyses. Subscribe to keep going.
+            {isAndroidApp
+              ? "You've used your free analyses. Sign in with an active Huginn Shield account to continue."
+              : "You've used your free analyses. Subscribe to keep going."}
           </p>
         </div>
 
@@ -51,9 +63,9 @@ export default function SelectPlanPage() {
         )}
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2">
-          {/* Starter */}
+          {/* Basic */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="text-xl font-semibold text-slate-900">Starter</h2>
+            <h2 className="text-xl font-semibold text-slate-900">Basic</h2>
             <div className="mt-2 flex items-end gap-1">
               <span className="text-4xl font-bold text-slate-900">$9.99</span>
               <span className="mb-1 text-slate-500">/month</span>
@@ -78,13 +90,15 @@ export default function SelectPlanPage() {
               </li>
             </ul>
 
-            <button
-              onClick={() => handleSelect("STARTER")}
-              disabled={loading !== null}
-              className="mt-8 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-            >
-              {loading === "STARTER" ? "Redirecting to checkout..." : "Subscribe — Starter"}
-            </button>
+            {!isAndroidApp && (
+              <button
+                onClick={() => handleSelect("STARTER")}
+                disabled={loading !== null}
+                className="mt-8 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                {loading === "STARTER" ? "Redirecting to checkout..." : "Subscribe — Basic"}
+              </button>
+            )}
           </div>
 
           {/* Pro */}
@@ -122,19 +136,23 @@ export default function SelectPlanPage() {
               </li>
             </ul>
 
-            <button
-              onClick={() => handleSelect("PRO")}
-              disabled={loading !== null}
-              className="mt-8 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
-            >
-              {loading === "PRO" ? "Redirecting to checkout..." : "Subscribe — Pro"}
-            </button>
+            {!isAndroidApp && (
+              <button
+                onClick={() => handleSelect("PRO")}
+                disabled={loading !== null}
+                className="mt-8 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+              >
+                {loading === "PRO" ? "Redirecting to checkout..." : "Subscribe — Pro"}
+              </button>
+            )}
           </div>
         </div>
 
-        <p className="mt-8 text-center text-xs text-slate-400">
-          Secure checkout powered by Stripe.
-        </p>
+        {!isAndroidApp && (
+          <p className="mt-8 text-center text-xs text-slate-400">
+            Secure checkout powered by Stripe.
+          </p>
+        )}
       </div>
     </main>
   );

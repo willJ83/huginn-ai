@@ -3,13 +3,13 @@ export default function TermsPage() {
     <main className="min-h-screen bg-slate-50 px-6 py-16 text-slate-900">
       <div className="mx-auto max-w-4xl rounded-2xl bg-white p-8 shadow-sm md:p-12">
         <h1 className="text-4xl font-bold tracking-tight">Terms of Service</h1>
-        <p className="mt-4 text-sm text-slate-500">Last updated: March 14, 2026</p>
+        <p className="mt-4 text-sm text-slate-500">Last updated: December 11, 2026</p>
 
         <div className="mt-10 space-y-8 leading-7 text-slate-700">
           <section>
             <h2 className="text-2xl font-semibold text-slate-900">Agreement to Terms</h2>
             <p className="mt-3">
-              By accessing or using Huginn AI, you agree to be bound by these Terms of
+              By accessing or using Huginn Shield, you agree to be bound by these Terms of
               Service. If you do not agree, do not use the service.
             </p>
           </section>
@@ -17,16 +17,16 @@ export default function TermsPage() {
           <section>
             <h2 className="text-2xl font-semibold text-slate-900">Service Description</h2>
             <p className="mt-3">
-              Huginn AI is a deterministic contract analysis platform developed by Odens Eye
-              Creative. It provides automated analysis tools intended to assist users in
-              reviewing documents and extracting useful information.
+              Huginn Shield is an AI-powered contract analysis platform developed by Odens
+              Eye Creative L.L.C. It provides automated analysis tools intended to assist
+              users in reviewing documents and extracting useful information.
             </p>
           </section>
 
           <section>
             <h2 className="text-2xl font-semibold text-slate-900">Not Legal Advice</h2>
             <p className="mt-3">
-              Huginn AI does not provide legal advice, legal representation, or attorney
+              Huginn Shield does not provide legal advice, legal representation, or attorney
               services. All results are informational only and should not replace review by
               a qualified legal professional.
             </p>
@@ -53,8 +53,8 @@ export default function TermsPage() {
           <section>
             <h2 className="text-2xl font-semibold text-slate-900">Accounts and Access</h2>
             <p className="mt-3">
-              Certain features may require an account. You are responsible for maintaining
-              the confidentiality of your login credentials and for activities that occur
+              Certain features require an account. You are responsible for maintaining the
+              confidentiality of your login credentials and for activities that occur
               under your account.
             </p>
           </section>
@@ -62,10 +62,10 @@ export default function TermsPage() {
           <section>
             <h2 className="text-2xl font-semibold text-slate-900">Subscriptions and Billing</h2>
             <p className="mt-3">
-              Paid features may be offered on a subscription basis. Subscription fees,
-              billing terms, renewal terms, and cancellation options will be presented at
-              the time of purchase. Payments may be processed by Stripe or other third-party
-              payment processors.
+              Paid features may be offered on a subscription basis on the web. Subscription
+              fees, billing terms, renewal terms, and cancellation options are presented
+              at the time of purchase. Web payments are processed by Stripe or other
+              authorized third-party payment processors.
             </p>
           </section>
 
@@ -80,28 +80,28 @@ export default function TermsPage() {
           <section>
             <h2 className="text-2xl font-semibold text-slate-900">Intellectual Property</h2>
             <p className="mt-3">
-              The Huginn AI platform, branding, software, interface, and related content
-              are owned by Odens Eye Creative and protected by applicable intellectual
-              property laws.
+              The Huginn Shield platform, branding, software, interface, and related
+              content are owned by Odens Eye Creative L.L.C. and protected by applicable
+              intellectual property laws.
             </p>
           </section>
 
           <section>
             <h2 className="text-2xl font-semibold text-slate-900">Disclaimer of Warranties</h2>
             <p className="mt-3">
-              The service is provided on an "as is" and "as available" basis without
-              warranties of any kind, express or implied, to the fullest extent permitted
-              by law.
+              The service is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo;
+              basis without warranties of any kind, express or implied, to the fullest
+              extent permitted by law.
             </p>
           </section>
 
           <section>
             <h2 className="text-2xl font-semibold text-slate-900">Limitation of Liability</h2>
             <p className="mt-3">
-              To the fullest extent permitted by law, Odens Eye Creative shall not be
-              liable for indirect, incidental, special, consequential, or punitive damages,
-              or for loss of profits, data, or business opportunities arising from use of
-              the service.
+              To the fullest extent permitted by law, Odens Eye Creative L.L.C. shall not
+              be liable for indirect, incidental, special, consequential, or punitive
+              damages, or for loss of profits, data, or business opportunities arising
+              from use of the service.
             </p>
           </section>
 
@@ -125,8 +125,15 @@ export default function TermsPage() {
           <section>
             <h2 className="text-2xl font-semibold text-slate-900">Contact</h2>
             <p className="mt-3">
-              Questions about these Terms of Service should be directed to your business
-              support email for Odens Eye Creative.
+              Questions about these Terms of Service should be directed to Odens Eye
+              Creative L.L.C. at{" "}
+              <a
+                href="mailto:support@odenseyecreative.com"
+                className="font-medium text-blue-600 underline hover:text-blue-800"
+              >
+                support@odenseyecreative.com
+              </a>
+              .
             </p>
           </section>
         </div>

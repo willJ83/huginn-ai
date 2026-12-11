@@ -55,7 +55,7 @@ type UsageInfo = {
 
 type DashboardAnalyzerProps = {
   usageInfo: UsageInfo;
-  // Lifetime count of shield_deep scans — used to gate the 2-trial allowance for Free/Starter
+  // Lifetime count of shield_deep scans — used to gate the 2-trial allowance for Free/Basic
   shieldDeepTrialsUsed: number;
 };
 
@@ -303,6 +303,7 @@ export default function DashboardAnalyzer({ usageInfo, shieldDeepTrialsUsed }: D
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
+  const [isAndroidApp, setIsAndroidApp] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [error, setError] = useState("");
@@ -331,6 +332,16 @@ export default function DashboardAnalyzer({ usageInfo, shieldDeepTrialsUsed }: D
   const deepTrialsRemaining = Math.max(0, 2 - localDeepTrialsUsed);
   // Allowed: Pro (unlimited), active add-on, or < 2 lifetime free trials
   const canDeepScan = !usageInfo.paymentFailed && (isPro || hasAddon || deepTrialsRemaining > 0);
+
+  // Detect Android WebView / TWA / Capacitor wrapper so external Stripe links stay hidden on Google Play
+  useEffect(() => {
+    const ua = navigator.userAgent || "";
+    const isWebView = /\bwv\b/.test(ua) || /Capacitor/i.test(ua);
+    const isTwa = document.referrer.startsWith("android-app://");
+    if (isWebView || isTwa) {
+      setIsAndroidApp(true);
+    }
+  }, []);
 
   // Load saved jurisdiction from localStorage on mount
   useEffect(() => {
@@ -528,13 +539,21 @@ export default function DashboardAnalyzer({ usageInfo, shieldDeepTrialsUsed }: D
       : "";
 
   const blockedMessage = usageInfo.paymentFailed
-    ? "Your payment failed. Update your billing information to continue."
+    ? isAndroidApp
+      ? "There is a billing issue on your account. Please check your account settings on the web."
+      : "Your payment failed. Update your billing information to continue."
     : isFreeExhausted || (usageInfo.needsPlan && usageInfo.plan === "FREE")
-    ? "You've used your 3 free analyses. Subscribe to continue."
+    ? isAndroidApp
+      ? "You've used your 3 free analyses on this account."
+      : "You've used your 3 free analyses. Subscribe to continue."
     : usageInfo.needsPlan
-    ? "Please select a plan to run analyses."
+    ? isAndroidApp
+      ? "No active plan is linked to this account."
+      : "Please select a plan to run analyses."
     : remainingAnalyses === 0
-    ? "Monthly limit reached. Buy more analyses or upgrade your plan."
+    ? isAndroidApp
+      ? "Monthly analysis limit reached for this account."
+      : "Monthly limit reached. Buy more analyses or upgrade your plan."
     : null;
 
   return (
@@ -682,7 +701,7 @@ export default function DashboardAnalyzer({ usageInfo, shieldDeepTrialsUsed }: D
                     >
                       <div className="font-semibold">Deep Scan 🛡️</div>
                       {/* Subtitle at full opacity — this is the key eligibility info */}
-                      <div className={`mt-0.5 text-xs ${scanMode === "shield_deep" ? "text-blue-100" : "text-blue-500"}`}>
+                      <div className={`mt-0.5 text-xs ${scanMode === "shield_deep" ? "text-blue-100" : "text-blue-600"}`}>
                         {isPro
                           ? "Unlimited with Pro"
                           : hasAddon
@@ -698,16 +717,18 @@ export default function DashboardAnalyzer({ usageInfo, shieldDeepTrialsUsed }: D
                         <span>🛡️</span>
                         <span>Deep Scan — Pro Feature</span>
                       </div>
-                      <p className="mt-1 text-slate-500 leading-snug">
+                      <p className="mt-1 text-slate-600 leading-snug">
                         Unlock unlimited jurisdiction analysis across all 50 states
                         {" "}and Florida F.S. §559.9613 disclosure checks.
                       </p>
-                      <a
-                        href="/pricing"
-                        className="mt-2 inline-block font-semibold text-blue-600 hover:text-blue-800"
-                      >
-                        Upgrade to Pro ($29.99/mo) →
-                      </a>
+                      {!isAndroidApp && (
+                        <a
+                          href="/pricing"
+                          className="mt-2 inline-block font-semibold text-blue-600 hover:text-blue-800"
+                        >
+                          Upgrade to Pro ($29.99/mo) →
+                        </a>
+                      )}
                     </div>
                   )}
                 </div>
@@ -831,13 +852,13 @@ export default function DashboardAnalyzer({ usageInfo, shieldDeepTrialsUsed }: D
         )}
 
         {/* Subscribe prompt for exhausted free tier */}
-        {!canAnalyze && (isFreeExhausted || (usageInfo.needsPlan && usageInfo.plan === "FREE")) && (
+        {!isAndroidApp && !canAnalyze && (isFreeExhausted || (usageInfo.needsPlan && usageInfo.plan === "FREE")) && (
           <div className="mt-4 flex flex-wrap gap-2" id="subscribe">
             <a
               href="/select-plan"
               className="inline-block rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
             >
-              Subscribe — Starter $9.99/mo
+              Subscribe — Basic $9.99/mo
             </a>
             <a
               href="/select-plan"
@@ -849,7 +870,7 @@ export default function DashboardAnalyzer({ usageInfo, shieldDeepTrialsUsed }: D
         )}
 
         {/* Buy more / upgrade prompt for paid plan at limit */}
-        {!canAnalyze && !usageInfo.paymentFailed && !usageInfo.needsPlan && (
+        {!isAndroidApp && !canAnalyze && !usageInfo.paymentFailed && !usageInfo.needsPlan && (
           <div className="mt-4 flex flex-wrap gap-2" id="buy-more">
             <BuyAnalysesButton pack="5" label="Buy 5 analyses — $4.99" />
             <BuyAnalysesButton pack="10" label="Buy 10 analyses — $7.99" />

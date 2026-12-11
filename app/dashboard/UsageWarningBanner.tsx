@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type UsageWarningBannerProps = {
   remaining: number;
@@ -16,6 +16,16 @@ export default function UsageWarningBanner({
   plan,
 }: UsageWarningBannerProps) {
   const [dismissed, setDismissed] = useState(false);
+  const [isAndroidApp, setIsAndroidApp] = useState(false);
+
+  useEffect(() => {
+    const ua = navigator.userAgent || "";
+    const isWebView = /\bwv\b/.test(ua) || /Capacitor/i.test(ua);
+    const isTwa = document.referrer.startsWith("android-app://");
+    if (isWebView || isTwa) {
+      setIsAndroidApp(true);
+    }
+  }, []);
 
   const isFree = plan === "FREE";
 
@@ -33,19 +43,29 @@ export default function UsageWarningBanner({
     bgClass = "bg-red-50";
     borderClass = "border-red-200";
     textClass = "text-red-800";
-    message = isFree
-      ? "You've used all 3 free analyses. Subscribe to keep going."
-      : "You've used all your analyses this month. Buy more or upgrade your plan.";
+    if (isAndroidApp) {
+      message = isFree
+        ? "You've used all 3 free analyses on this account."
+        : "You've used all your analyses for this month.";
+    } else {
+      message = isFree
+        ? "You've used all 3 free analyses. Subscribe to keep going."
+        : "You've used all your analyses this month. Buy more or upgrade your plan.";
+    }
   } else if (remaining === 1) {
     bgClass = "bg-orange-50";
     borderClass = "border-orange-200";
     textClass = "text-orange-800";
-    message = "Last analysis remaining this month. Buy more or upgrade to avoid interruption.";
+    message = isAndroidApp
+      ? "Last analysis remaining this month."
+      : "Last analysis remaining this month. Buy more or upgrade to avoid interruption.";
   } else {
     bgClass = "bg-yellow-50";
     borderClass = "border-yellow-200";
     textClass = "text-yellow-800";
-    message = `You have ${remaining} analyses left this month. Buy more or upgrade your plan.`;
+    message = isAndroidApp
+      ? `You have ${remaining} analyses left this month.`
+      : `You have ${remaining} analyses left this month. Buy more or upgrade your plan.`;
   }
 
   async function handleBuyMore(pack: "5" | "10") {
@@ -79,41 +99,43 @@ export default function UsageWarningBanner({
         </button>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        {isFree ? (
-          <a
-            href="/select-plan"
-            className={`rounded-lg border ${borderClass} bg-white px-3 py-1.5 text-xs font-semibold ${textClass} transition hover:opacity-80`}
-          >
-            Subscribe — Starter $9.99/mo or Pro $29.99/mo
-          </a>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => handleBuyMore("5")}
+      {!isAndroidApp && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {isFree ? (
+            <a
+              href="/select-plan"
               className={`rounded-lg border ${borderClass} bg-white px-3 py-1.5 text-xs font-semibold ${textClass} transition hover:opacity-80`}
             >
-              Buy 5 analyses — $4.99
-            </button>
-            <button
-              type="button"
-              onClick={() => handleBuyMore("10")}
-              className={`rounded-lg border ${borderClass} bg-white px-3 py-1.5 text-xs font-semibold ${textClass} transition hover:opacity-80`}
-            >
-              Buy 10 analyses — $7.99
-            </button>
-            {plan !== "PRO" && (
-              <a
-                href="/pricing"
+              Subscribe — Basic $9.99/mo or Pro $29.99/mo
+            </a>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => handleBuyMore("5")}
                 className={`rounded-lg border ${borderClass} bg-white px-3 py-1.5 text-xs font-semibold ${textClass} transition hover:opacity-80`}
               >
-                Upgrade Plan
-              </a>
-            )}
-          </>
-        )}
-      </div>
+                Buy 5 analyses — $4.99
+              </button>
+              <button
+                type="button"
+                onClick={() => handleBuyMore("10")}
+                className={`rounded-lg border ${borderClass} bg-white px-3 py-1.5 text-xs font-semibold ${textClass} transition hover:opacity-80`}
+              >
+                Buy 10 analyses — $7.99
+              </button>
+              {plan !== "PRO" && (
+                <a
+                  href="/pricing"
+                  className={`rounded-lg border ${borderClass} bg-white px-3 py-1.5 text-xs font-semibold ${textClass} transition hover:opacity-80`}
+                >
+                  Upgrade Plan
+                </a>
+              )}
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
