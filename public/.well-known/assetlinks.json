@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.odenseyecreative.huginnshield",
+      "sha256_cert_fingerprints": [
+        "A8:31:B2:D3:17:39:F0:F0:4A:4A:52:58:E2:06:DD:14:9C:FE:00:CB:BA:63:D9:E4:22:80:33:14:9F:1F:2E:16"
+      ]
+    }
+  }
+]
